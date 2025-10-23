@@ -1,0 +1,35 @@
+# PHP specific
+*.log
+*.tmp
+*.bak
+
+# Database files
+*.sql
+*.db
+
+# Configuration files with sensitive data
+config_local.php
+.env
+
+# Uploaded files (keep structure but not content)
+uploads/profile_images/*
+!uploads/profile_images/.gitkeep
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# Test files
+test_*.php
+test_*.html
+debug_*.php
