@@ -32,6 +32,7 @@ $period = $_GET['period'] ?? 'all';
 
 if ($period === 'monthly') {
     // For monthly, get users who had activity this month
+    // Only show active users (is_active = 1, not NULL, not 0)
     $query = "
       SELECT 
         u.user_id, 
@@ -45,14 +46,15 @@ if ($period === 'monthly') {
       FROM users u
       LEFT JOIN wallet w ON u.user_id = w.user_id
       LEFT JOIN transactions t ON u.user_id = t.user_id AND t.transaction_date >= DATE_SUB(NOW(), INTERVAL 1 MONTH)
-      WHERE u.is_active = 1 
+      WHERE (u.is_active = 1 AND u.is_active IS NOT NULL)
         AND t.transaction_id IS NOT NULL
       GROUP BY u.user_id, u.first_name, u.last_name, u.email, u.total_points, w.current_balance
       ORDER BY COALESCE(SUM(t.points_earned), 0) DESC, COUNT(DISTINCT t.transaction_id) DESC
       LIMIT 50
     ";
 } else {
-    // For all-time, show all users
+    // For all-time, show all active users only
+    // Only show active users (is_active = 1, not NULL, not 0)
     $query = "
       SELECT 
         u.user_id, 
@@ -66,7 +68,7 @@ if ($period === 'monthly') {
       FROM users u
       LEFT JOIN wallet w ON u.user_id = w.user_id
       LEFT JOIN transactions t ON u.user_id = t.user_id
-      WHERE u.is_active = 1
+      WHERE (u.is_active = 1 AND u.is_active IS NOT NULL)
       GROUP BY u.user_id, u.first_name, u.last_name, u.email, u.total_points, w.current_balance
       ORDER BY u.total_points DESC
       LIMIT 50

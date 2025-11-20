@@ -1,0 +1,39 @@
+INSTRUCTIONS TO FIX claim_reward.php ON SERVER
+===============================================
+
+1. Locate the file on your server:
+   Usually at: C:\xampp\htdocs\mabote_api\claim_reward.php
+   (Or wherever your web root is)
+
+2. Open that file and find the INSERT statement (around line 60-62)
+
+3. REPLACE the old INSERT statement with this:
+
+   OLD (WRONG - has redemption_code):
+   INSERT INTO redemption (user_id, reward_id, redemption_code, points_used, redemption_date, redemption_status, is_claimed) VALUES (?,?,?,?,NOW(),'completed',1)
+
+   NEW (CORRECT - only has these columns):
+   INSERT INTO redemption (user_id, reward_id, points_used, status) VALUES (?, ?, ?, 'completed')
+
+4. Also update the bind_param line:
+   OLD: $stmt->bind_param('iisi', $userId, $rewardId, $redemptionCode, $pointsRequired);
+   NEW: $stmt->bind_param('iii', $userId, $rewardId, $pointsRequired);
+
+5. Make sure the redemption code is generated AFTER the insert:
+   $redemptionCode = 'RED-' . strtoupper(bin2hex(random_bytes(4))) . '-' . $redemptionId;
+
+6. Save the file and RESTART Apache in XAMPP
+
+The correct INSERT statement should look like this:
+---------------------------------------------------
+// Create redemption record
+// Based on actual table structure: redemption_id, user_id, reward_id, points_used, redemption_date, status
+$stmt = $mysqli->prepare('INSERT INTO redemption (user_id, reward_id, points_used, status) VALUES (?, ?, ?, \'completed\')');
+$stmt->bind_param('iii', $userId, $rewardId, $pointsRequired);
+if (!$stmt->execute()) throw new Exception('Failed to create redemption: ' . $mysqli->error);
+$redemptionId = $mysqli->insert_id;
+$stmt->close();
+
+// Generate redemption code for display (not stored in DB, but can be used in notification)
+$redemptionCode = 'RED-' . strtoupper(bin2hex(random_bytes(4))) . '-' . $redemptionId;
+
